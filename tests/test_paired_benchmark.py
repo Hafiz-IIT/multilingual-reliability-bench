@@ -59,6 +59,16 @@ class PairedBenchmarkTests(unittest.TestCase):
                 supported_by_language={"en": 1},
             )
 
+    def test_inconsistent_language_coverage_is_rejected(self):
+        cases = [
+            ParallelCase("en-bn", {"en": "q", "bn": "প্রশ্ন"}, {"en": "a", "bn": "উত্তর"},
+                         {"en": "a", "bn": "উত্তর"}),
+            ParallelCase("en-hi", {"en": "q", "hi": "प्रश्न"}, {"en": "a", "hi": "उत्तर"},
+                         {"en": "a", "hi": "उत्तर"}),
+        ]
+        with self.assertRaisesRegex(ValueError, "same language set"):
+            evaluate_parallel(cases)
+
     def test_duplicate_parallel_case_ids_rejected(self):
         case = ParallelCase("x", {"en": "q"}, {"en": "a"}, {"en": "a"})
         with self.assertRaisesRegex(ValueError, "duplicate"):
