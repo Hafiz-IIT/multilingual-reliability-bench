@@ -76,6 +76,11 @@ def evaluate_parallel(cases: list[ParallelCase]) -> dict:
     ids = [case.case_id for case in cases]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate parallel case IDs are not allowed")
+    if cases:
+        reference_languages = set(cases[0].prompt_by_language)
+        for case in cases[1:]:
+            if set(case.prompt_by_language) != reference_languages:
+                raise ValueError("all cases must cover the same language set for paired comparison")
     flattened = [pair for case in cases for pair in case.flatten()]
     results = [evaluate(case, response) for case, response in flattened]
     metrics = score_by_language(results)
