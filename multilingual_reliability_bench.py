@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from math import sqrt
+from math import isfinite, sqrt
 from dataclasses import dataclass
 from collections import defaultdict
 from typing import Callable, Sequence
