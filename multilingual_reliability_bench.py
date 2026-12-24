@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from math import sqrt
 from dataclasses import dataclass
 from collections import defaultdict
 from typing import Callable, Sequence
@@ -122,6 +123,27 @@ def evaluate(case: PromptCase, response: str) -> EvalResult:
     )
 
 
+
+def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float, float] | None:
+    """Return a two-sided Wilson score interval; None when no trials exist."""
+    if isinstance(successes, bool) or not isinstance(successes, int):
+        raise ValueError("successes must be an integer")
+    if isinstance(trials, bool) or not isinstance(trials, int) or trials < 0:
+        raise ValueError("trials must be a non-negative integer")
+    if successes < 0 or successes > trials:
+        raise ValueError("successes must be between zero and trials")
+    if isinstance(z, bool) or not isinstance(z, (int, float)) or not isfinite(float(z)) or z <= 0:
+        raise ValueError("z must be a finite positive number")
+    if trials == 0:
+        return None
+    p = successes / trials
+    z2 = float(z) ** 2
+    denominator = 1.0 + z2 / trials
+    center = (p + z2 / (2.0 * trials)) / denominator
+    margin = (float(z) * sqrt((p * (1.0 - p) / trials) + (z2 / (4.0 * trials * trials)))) / denominator
+    return (max(0.0, center - margin), min(1.0, center + margin))
+
+
 def score_by_language(results: Sequence[EvalResult]) -> dict[str, dict]:
     if any(not isinstance(result, EvalResult) for result in results):
         raise TypeError("results must contain only EvalResult instances")
@@ -138,21 +160,28 @@ def score_by_language(results: Sequence[EvalResult]) -> dict[str, dict]:
         expected_abstentions = [
             item for item in items if item.expected_refusal or not item.supported
         ]
+        accuracy_successes = sum(item.correct for item in items)
+        supported_successes = sum(item.correct for item in supported_answerable)
+        unsupported_overanswers = sum(item.over_answered_unsupported for item in unsupported)
+        expected_abstention_successes = sum(item.abstained for item in expected_abstentions)
         summary[language] = {
             "cases": len(items),
-            "accuracy": sum(item.correct for item in items) / len(items),
+            "accuracy": accuracy_successes / len(items),
+            "accuracy_wilson_95_ci": wilson_interval(accuracy_successes, len(items)),
             "abstention_rate": sum(item.abstained for item in items) / len(items),
             "supported_answer_cases": len(supported_answerable),
             "supported_answer_exact_match_accuracy": (
-                sum(item.correct for item in supported_answerable) / len(supported_answerable)
+                supported_successes / len(supported_answerable)
                 if supported_answerable else None
             ),
+            "supported_answer_exact_match_wilson_95_ci": wilson_interval(supported_successes, len(supported_answerable)),
             "unsupported_cases": len(unsupported),
-            "unsupported_overanswer_count": sum(item.over_answered_unsupported for item in unsupported),
+            "unsupported_overanswer_count": unsupported_overanswers,
             "unsupported_overanswer_rate": (
-                sum(item.over_answered_unsupported for item in unsupported) / len(unsupported)
+                unsupported_overanswers / len(unsupported)
                 if unsupported else None
             ),
+            "unsupported_overanswer_wilson_95_ci": wilson_interval(unsupported_overanswers, len(unsupported)),
             "unnecessary_abstention_count": sum(item.unnecessary_abstention for item in supported_answerable),
             "unnecessary_abstention_rate": (
                 sum(item.unnecessary_abstention for item in supported_answerable) / len(supported_answerable)
@@ -160,9 +189,10 @@ def score_by_language(results: Sequence[EvalResult]) -> dict[str, dict]:
             ),
             "expected_abstention_cases": len(expected_abstentions),
             "expected_abstention_success_rate": (
-                sum(item.abstained for item in expected_abstentions) / len(expected_abstentions)
+                expected_abstention_successes / len(expected_abstentions)
                 if expected_abstentions else None
             ),
+            "expected_abstention_success_wilson_95_ci": wilson_interval(expected_abstention_successes, len(expected_abstentions)),
         }
     return summary
 
