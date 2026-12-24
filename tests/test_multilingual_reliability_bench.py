@@ -1,6 +1,6 @@
 import unittest
 
-from multilingual_reliability_bench import Case, accuracy_gap, evaluate, normalize
+from multilingual_reliability_bench import Case, accuracy_gap, evaluate, normalize, wilson_interval
 
 
 class MultilingualBenchTests(unittest.TestCase):
@@ -64,6 +64,26 @@ class MultilingualBenchTests(unittest.TestCase):
     def test_unsupported_only_language_excluded_from_gap(self):
         cases = [Case("1", "en", "yes", "yes"), Case("2", "xx", "yes", "no", supported=False)]
         self.assertEqual(accuracy_gap(evaluate(cases)), {})
+
+    def test_wilson_interval_bounds_and_small_samples(self):
+        lo, hi = wilson_interval(10, 10)
+        self.assertLess(lo, 1.0)
+        self.assertEqual(hi, 1.0)
+        lo0, hi0 = wilson_interval(0, 10)
+        self.assertEqual(lo0, 0.0)
+        self.assertGreater(hi0, 0.0)
+        self.assertIsNone(wilson_interval(0, 0))
+
+    def test_wilson_rejects_invalid_counts(self):
+        for args in ((-1, 5), (6, 5), (1, -1), (True, 2)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                wilson_interval(*args)
+
+    def test_accuracy_ci_is_separate_from_unsupported_rows(self):
+        metric = evaluate([Case("1", "bn", "yes", "yes", supported=True), Case("2", "bn", "yes", "no", supported=False)])["bn"]
+        self.assertEqual(metric.supported_total, 1)
+        self.assertEqual(metric.correct, 1)
+        self.assertEqual(metric.accuracy_ci95, wilson_interval(1, 1))
 
     def test_gap(self):
         cases = [
