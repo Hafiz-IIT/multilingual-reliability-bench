@@ -3,6 +3,28 @@ from __future__ import annotations
 from dataclasses import dataclass
 from collections import defaultdict
 import unicodedata
+from math import sqrt, isfinite
+
+
+
+
+def wilson_interval(successes: int, total: int, *, z: float = 1.96) -> tuple[float, float] | None:
+    """Descriptive Wilson interval for a binomial proportion (not cluster-adjusted)."""
+    if isinstance(successes, bool) or not isinstance(successes, int) or successes < 0:
+        raise ValueError("successes must be a non-negative integer")
+    if isinstance(total, bool) or not isinstance(total, int) or total < 0 or successes > total:
+        raise ValueError("total must be an integer >= successes")
+    if isinstance(z, bool) or not isinstance(z, (int, float)) or not isfinite(float(z)) or float(z) <= 0:
+        raise ValueError("z must be finite and positive")
+    if total == 0:
+        return None
+    z = float(z)
+    p = successes / total
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = (p + z2 / (2 * total)) / denom
+    margin = z * sqrt((p * (1 - p) / total) + (z2 / (4 * total * total))) / denom
+    return max(0.0, center - margin), min(1.0, center + margin)
 
 
 ABSTAIN_MARKERS = {"", "abstain", "unknown", "insufficient evidence", "জানি না", "पता नहीं"}
@@ -55,6 +77,10 @@ class Metrics:
     @property
     def accuracy(self) -> float | None:
         return self.correct / self.supported_total if self.supported_total else None
+
+    @property
+    def accuracy_ci95(self) -> tuple[float, float] | None:
+        return wilson_interval(self.correct, self.supported_total)
 
     @property
     def coverage(self) -> float | None:
