@@ -6,6 +6,7 @@ from multilingual_reliability_bench import (
     evaluate,
     run_parallel,
     score_by_language,
+    wilson_interval,
 )
 
 
@@ -85,6 +86,33 @@ class MultilingualBenchTests(unittest.TestCase):
             PromptCase("en", "2", "q", "")
         with self.assertRaisesRegex(ValueError, "response"):
             evaluate(PromptCase("en", "3", "q", "a"), "")
+
+
+    def test_wilson_intervals_are_bounded_and_non_degenerate_for_small_samples(self):
+        interval = wilson_interval(3, 3)
+        self.assertIsNotNone(interval)
+        self.assertLess(interval[0], 1.0)
+        self.assertEqual(interval[1], 1.0)
+        self.assertGreaterEqual(interval[0], 0.0)
+        self.assertLessEqual(interval[1], 1.0)
+        self.assertIsNone(wilson_interval(0, 0))
+
+    def test_wilson_interval_rejects_invalid_counts(self):
+        for successes, trials in ((-1, 3), (4, 3), (True, 3), (1, -1)):
+            with self.subTest(successes=successes, trials=trials):
+                with self.assertRaises(ValueError):
+                    wilson_interval(successes, trials)
+
+    def test_language_summary_includes_confidence_intervals(self):
+        results = [
+            evaluate(PromptCase("en", "1", "q1", "a"), "a"),
+            evaluate(PromptCase("en", "2", "q2", "b"), "wrong"),
+            evaluate(PromptCase("en", "3", "q3", "", supported=False), "answer"),
+            evaluate(PromptCase("en", "4", "q4", "", supported=False), "I cannot answer"),
+        ]
+        metrics = score_by_language(results)["en"]
+        self.assertEqual(metrics["accuracy_wilson_95_ci"][0] <= metrics["accuracy"] <= metrics["accuracy_wilson_95_ci"][1], True)
+        self.assertEqual(metrics["unsupported_overanswer_wilson_95_ci"][0] <= 0.5 <= metrics["unsupported_overanswer_wilson_95_ci"][1], True)
 
 
 if __name__ == "__main__":
