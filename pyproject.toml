@@ -11,4 +11,4 @@ license = {text = "MIT"}
 authors = [{name = "Syed Hafiz Ali"}]
 
 [tool.setuptools]
-py-modules = ["multilingual_reliability_bench"]
+py-modules = ["multilingual_reliability_bench", "paired_benchmark"]
