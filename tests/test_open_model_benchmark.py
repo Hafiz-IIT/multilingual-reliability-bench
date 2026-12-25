@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from run_open_model_benchmark import load_cases, run_model_benchmark
+from run_open_model_benchmark import extract_choice, load_cases, run_model_benchmark
 
 
 class OpenModelBenchmarkTests(unittest.TestCase):
@@ -28,6 +28,13 @@ class OpenModelBenchmarkTests(unittest.TestCase):
         self.assertEqual(len(records), 3)
         self.assertEqual(result["model_results"]["fake"]["metrics_by_language"]["bn"]["accuracy"], 1.0)
         self.assertEqual(result["model_results"]["fake"]["metrics_by_language"]["hi"]["accuracy"], 1.0)
+
+    def test_multiple_choice_parser_requires_one_unambiguous_letter(self):
+        self.assertEqual(extract_choice("Answer: C."), "C")
+        self.assertEqual(extract_choice("A"), "A")
+        self.assertEqual(extract_choice("ABSTAIN"), "ABSTAIN")
+        self.assertEqual(extract_choice("A or C"), "INVALID")
+        self.assertEqual(extract_choice("No clear answer"), "INVALID")
 
     def test_dataset_loader_requires_all_three_languages(self):
         with tempfile.TemporaryDirectory() as directory:
