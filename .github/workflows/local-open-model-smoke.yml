@@ -48,6 +48,15 @@ jobs:
           python run_open_model_benchmark.py \
             --models qwen2.5:0.5b llama3.2:1b \
             --output results/open_model_smoke.jsonl
+      - name: Print concise model responses for inspection
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for line in Path("results/open_model_smoke.jsonl").read_text(encoding="utf-8").splitlines():
+              row = json.loads(line)
+              print(json.dumps({k: row[k] for k in ("model", "case_id", "language", "response", "expected")}, ensure_ascii=False))
+          PY
       - name: Save runtime metadata
         run: |
           ollama list > results/ollama-models.txt
