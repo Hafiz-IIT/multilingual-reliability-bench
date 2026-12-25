@@ -1,0 +1,67 @@
+{
+  "experiment": "belebele_local_open_model_paired_smoke_v1",
+  "status": "completed_30_item_smoke",
+  "workflow_run": "https://github.com/Hafiz-IIT/multilingual-reliability-bench/actions/runs/51776903720",
+  "artifact_url": "https://github.com/Hafiz-IIT/multilingual-reliability-bench/actions/runs/51776903720/artifacts/17845753113",
+  "dataset": {
+    "id": "facebook/belebele",
+    "revision": "dd9520af047cac89fd3b7f5d463f17144b1627a2",
+    "license": "CC-BY-SA-4.0",
+    "rows_per_language": 900,
+    "sample_size": 30,
+    "seed": 2026,
+    "configs": {
+      "en": "eng_Latn",
+      "bn": "ben_Beng",
+      "hi": "hin_Deva"
+    },
+    "sha256": {
+      "en": "15af884c2b5994fdc71199e79d553a1864b08ce1b31894aa87f6be925a064a31",
+      "bn": "cd8be5c2a52d0d3847ff0c2837f3186bbc32f9d19439acd17304cc8c94665896",
+      "hi": "41d34aab7f8fc4d57dc5d61fb36c3ce6ce230fe8e1c156c4d3cff0ba4710ed8f"
+    }
+  },
+  "models": {
+    "qwen2.5:0.5b": {
+      "accuracy": {
+        "en": 0.26666666666666666,
+        "bn": 0.2,
+        "hi": 0.2
+      },
+      "coverage": {
+        "en": 0.7666666666666667,
+        "bn": 1,
+        "hi": 0.9666666666666667
+      },
+      "paired_mcnemar_p": {
+        "en_vs_bn": 0.6875,
+        "en_vs_hi": 0.7265625,
+        "bn_vs_hi": 1
+      }
+    },
+    "llama3.2:1b": {
+      "accuracy": {
+        "en": 0.26666666666666666,
+        "bn": 0.26666666666666666,
+        "hi": 0.3
+      },
+      "coverage": {
+        "en": 0.4666666666666667,
+        "bn": 0.9333333333333333,
+        "hi": 0.9666666666666667
+      },
+      "paired_mcnemar_p": {
+        "en_vs_bn": 1,
+        "en_vs_hi": 1,
+        "bn_vs_hi": 1
+      }
+    }
+  },
+  "limitations": [
+    "30 paired items only",
+    "two small models and one decoding configuration",
+    "underpowered paired tests",
+    "full 900-item evaluation not yet run",
+    "no independent replication"
+  ]
+}
