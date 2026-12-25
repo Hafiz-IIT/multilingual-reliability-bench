@@ -56,6 +56,18 @@ class OpenAICompatibleChatClient:
         return content, {"provider_model": payload.get("model", self.model), "usage": payload.get("usage")}
 
 
+def extract_choice(response: str) -> str:
+    """Extract one unambiguous A-D choice; reject multiple or absent letters."""
+    import re
+    from multilingual_reliability_bench import is_abstention
+
+    if not isinstance(response, str) or is_abstention(response):
+        return "ABSTAIN"
+    matches = re.findall(r"(?<![A-Za-z])([ABCD])(?![A-Za-z])", response.upper())
+    unique = sorted(set(matches))
+    return unique[0] if len(unique) == 1 else "INVALID"
+
+
 def load_cases(path: Path) -> list[dict]:
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -101,11 +113,14 @@ def run_model_benchmark(cases: list[dict], clients: dict, output_path: Path) -> 
                         response = "ABSTAIN"
                         error_type = type(exc).__name__
                         api_errors += 1
-                    responses[language] = response
+                    scored_response = extract_choice(response) if row.get("answer_type") == "multiple_choice" else response
+                    responses[language] = scored_response
                     stream.write(json.dumps({
                         "model": model_name, "case_id": row["case_id"],
                         "language": language, "question": row["questions"][language],
-                        "response": response, "expected": row["expected"][language],
+                        "response": response, "scored_response": scored_response,
+                        "answer_type": row.get("answer_type", "short_answer"),
+                        "expected": row["expected"][language],
                         "api_error_type": error_type, **metadata,
                     }, ensure_ascii=False) + "\n")
                     stream.flush()
