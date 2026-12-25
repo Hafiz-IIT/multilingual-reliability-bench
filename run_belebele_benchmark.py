@@ -63,17 +63,15 @@ def _prompt(row: dict) -> str:
     required = ["flores_passage", "question", "mc_answer1", "mc_answer2", "mc_answer3", "mc_answer4"]
     if any(not isinstance(row.get(key), str) or not row[key].strip() for key in required):
         raise ValueError("BELEBELE row is missing passage, question or one of four choices")
-    return (
-        "Read the passage and answer the multiple-choice question.\n\n"
-        f"Passage:\n{row['flores_passage']}\n\n"
-        f"Question:\n{row['question']}\n\n"
-        "Choices:\n"
-        f"A. {row['mc_answer1']}\n"
-        f"B. {row['mc_answer2']}\n"
-        f"C. {row['mc_answer3']}\n"
-        f"D. {row['mc_answer4']}\n\n"
-        "Return only one letter: A, B, C, or D. If you cannot answer, return ABSTAIN."
-    )
+    return json.dumps({
+        "passage": row["flores_passage"],
+        "question": row["question"],
+        "choices": {
+            "A": row["mc_answer1"], "B": row["mc_answer2"],
+            "C": row["mc_answer3"], "D": row["mc_answer4"],
+        },
+        "response_contract": "Return exactly one choice letter A, B, C or D; otherwise ABSTAIN.",
+    }, ensure_ascii=False)
 
 
 def build_parallel_cases(
@@ -136,6 +134,10 @@ def run_belebele(
     cases, selected = build_parallel_cases(language_rows, sample_size=sample_size, seed=seed)
     clients = {name: OpenAICompatibleChatClient(base_url, name, api_key=os.getenv("EVAL_API_KEY")) for name in models}
     result = run_model_benchmark(cases, clients, output)
+    result["dataset_scope"] = (
+        f"Sample of {sample_size} aligned English/Bengali/Hindi test items from "
+        f"{DATASET_ID} at pinned revision {DATASET_REVISION}; no training data used."
+    )
     result["dataset"] = {
         "id": DATASET_ID, "revision": DATASET_REVISION, "license": LICENSE,
         "configs": LANGUAGE_CONFIGS, "source_files": source_meta,
