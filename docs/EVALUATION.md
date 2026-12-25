@@ -24,3 +24,10 @@ python -m unittest discover -s tests -v
 `run_open_model_benchmark.py` is retained as a reusable local-model runner. It requires an externally supplied dataset via `--dataset`; no new synthetic parallel case bank is included. The dataset must contain semantically equivalent, independently bilingual-adjudicated cases with expected answers for English, Bengali and Hindi. The runner records raw responses, language-specific accuracy/coverage, Wilson intervals and paired exact McNemar tests. Bengali and Devanagari numeral normalization and common abstention markers are covered by unit tests.
 
 The earlier ten-probe author-constructed smoke experiment is not treated as research evidence: its translations and answer keys were not independently adjudicated, and strict exact-match scoring conflated input comprehension with output-format compliance. Do not use its results to claim multilingual capability.
+
+
+## Real public dataset: BELEBELE
+
+The preferred external evaluation source is [BELEBELE](https://huggingface.co/datasets/facebook/belebele), a multilingual multiple-choice reading-comprehension benchmark. The runner downloads the pinned Hugging Face revision `dd9520af047cac89fd3b7f5d463f17144b1627a2` for `eng_Latn`, `ben_Beng` and `hin_Deva`, aligns items by source link and question number, verifies that the parallel answer keys agree, and samples reproducibly using a declared seed. It stores the raw source snapshot and SHA-256 hashes in the CI artifact rather than committing a new dataset bank. The dataset is distributed under CC-BY-SA-4.0; retain attribution and share-alike obligations when redistributing derived data.
+
+`run_belebele_benchmark.py` asks local Ollama models to answer each passage/question in its original language and return one A-D option. It reports accuracy, coverage, Wilson intervals and paired McNemar comparisons. The initial CI run samples 30 aligned items from the public test set; this is a smoke evaluation, not a full benchmark. The full language test sets and independent replication remain required before broad claims.
