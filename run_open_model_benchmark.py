@@ -149,7 +149,7 @@ def run_model_benchmark(cases: list[dict], clients: dict, output_path: Path) -> 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, default=Path("data/parallel_smoke_set.jsonl"))
+    parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--base-url", default=os.getenv("EVAL_API_BASE", "http://127.0.0.1:11434/v1"))
     parser.add_argument("--models", nargs="+", required=True)
     parser.add_argument("--output", type=Path, default=Path("results/open_model_smoke.jsonl"))
