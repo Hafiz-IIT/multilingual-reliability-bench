@@ -33,7 +33,7 @@ class BelebeleBenchmarkTests(unittest.TestCase):
         self.assertTrue(all(case["expected"] == {"en": "B", "bn": "B", "hi": "B"}
                             or case["expected"] == {"en": "C", "bn": "C", "hi": "C"}
                             for case in cases))
-        self.assertIn("Return only one letter", cases[0]["questions"]["bn"])
+        self.assertIn("Return exactly one choice letter", cases[0]["questions"]["bn"])
 
     def test_sampling_is_reproducible(self):
         rows = {
