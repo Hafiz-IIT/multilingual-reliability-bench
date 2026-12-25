@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from multilingual_reliability_bench import Case, evaluate
+from multilingual_reliability_bench import Case, evaluate, normalize
 
 
 @dataclass(frozen=True)
@@ -111,8 +111,8 @@ def paired_language_test(cases: list[ParallelCase], language_a: str, language_b:
         support = case.supported_by_language or {}
         if not support.get(language_a, True) or not support.get(language_b, True):
             continue
-        correct_a = response[language_a].strip().casefold() == expected[language_a].strip().casefold()
-        correct_b = response[language_b].strip().casefold() == expected[language_b].strip().casefold()
+        correct_a = normalize(response[language_a]) == normalize(expected[language_a])
+        correct_b = normalize(response[language_b]) == normalize(expected[language_b])
         paired += 1
         if correct_a and correct_b:
             both_correct += 1
