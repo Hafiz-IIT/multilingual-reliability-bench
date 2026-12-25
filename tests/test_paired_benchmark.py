@@ -1,6 +1,6 @@
 import unittest
 
-from paired_benchmark import ParallelCase, evaluate_parallel
+from paired_benchmark import ParallelCase, evaluate_parallel, paired_language_test
 
 
 class PairedBenchmarkTests(unittest.TestCase):
@@ -58,6 +58,31 @@ class PairedBenchmarkTests(unittest.TestCase):
         ])
         self.assertEqual(result["metrics"]["bn"].unsupported, 1)
         self.assertEqual(result["metrics"]["bn"].supported_total, 0)
+
+    def test_exact_paired_language_test_counts_discordant_outcomes(self):
+        result = paired_language_test([
+            ParallelCase("1", {"en": "yes", "bn": "হ্যাঁ"}, {"en": "yes", "bn": "না"}),
+            ParallelCase("2", {"en": "yes", "bn": "হ্যাঁ"}, {"en": "no", "bn": "হ্যাঁ"}),
+            ParallelCase("3", {"en": "yes", "bn": "হ্যাঁ"}, {"en": "yes", "bn": "হ্যাঁ"}),
+        ], "en", "bn")
+        self.assertEqual(result["paired_count"], 3)
+        self.assertEqual(result["a_only_correct"], 1)
+        self.assertEqual(result["b_only_correct"], 1)
+        self.assertEqual(result["both_correct"], 1)
+        self.assertEqual(result["mcnemar_exact_p"], 1.0)
+
+    def test_exact_paired_test_excludes_unsupported_pairs(self):
+        with self.assertRaisesRegex(ValueError, "no paired supported"):
+            paired_language_test([
+                ParallelCase("1", {"en": "yes", "bn": "হ্যাঁ"},
+                             {"en": "yes", "bn": "হ্যাঁ"},
+                             supported_by_language={"en": True, "bn": False})
+            ], "en", "bn")
+
+    def test_parallel_values_must_be_strings(self):
+        case = ParallelCase("x", {"en": "yes"}, {"en": 1})
+        with self.assertRaisesRegex(ValueError, "must be strings"):
+            case.flatten()
 
 
 if __name__ == "__main__":
