@@ -31,3 +31,15 @@ The earlier ten-probe author-constructed smoke experiment is not treated as rese
 The preferred external evaluation source is [BELEBELE](https://huggingface.co/datasets/facebook/belebele), a multilingual multiple-choice reading-comprehension benchmark. The runner downloads the pinned Hugging Face revision `dd9520af047cac89fd3b7f5d463f17144b1627a2` for `eng_Latn`, `ben_Beng` and `hin_Deva`, aligns items by source link and question number, verifies that the parallel answer keys agree, and samples reproducibly using a declared seed. It stores the raw source snapshot and SHA-256 hashes in the CI artifact rather than committing a new dataset bank. The dataset is distributed under CC-BY-SA-4.0; retain attribution and share-alike obligations when redistributing derived data.
 
 `run_belebele_benchmark.py` asks local Ollama models to answer each passage/question in its original language and return one A-D option. It reports accuracy, coverage, Wilson intervals and paired McNemar comparisons. The initial CI run samples 30 aligned items from the public test set; this is a smoke evaluation, not a full benchmark. The full language test sets and independent replication remain required before broad claims.
+
+
+## Executed BELEBELE public-data smoke (30 paired items)
+
+CI run `51776903720` downloaded all 900 rows for each of `eng_Latn`, `ben_Beng` and `hin_Deva` from the pinned revision, verified aligned question IDs and answer keys, then sampled 30 paired items with seed 2026. Two local Ollama models were evaluated with strict A-D answer extraction:
+
+| Model | English accuracy / coverage | Bengali accuracy / coverage | Hindi accuracy / coverage |
+|---|---:|---:|---:|
+| `qwen2.5:0.5b` | 8/30 (0.267) / 0.767 | 6/30 (0.200) / 1.000 | 6/30 (0.200) / 0.967 |
+| `llama3.2:1b` | 8/30 (0.267) / 0.467 | 8/30 (0.267) / 0.933 | 9/30 (0.300) / 0.967 |
+
+The exact paired McNemar tests did not detect language-pair differences in this small sample (Qwen p-values: 0.6875, 0.7266, 1.0000; Llama: 1.0000 for all three pairs). These are underpowered exploratory results, not evidence of parity. The models are small, only 30 of 900 items were sampled, and one decoding configuration was used. Full 900-item evaluation, larger model families, repeated seeds, error taxonomy and independent replication remain outstanding. The raw source snapshot, hashes, outputs and metrics are in the workflow artifact.
