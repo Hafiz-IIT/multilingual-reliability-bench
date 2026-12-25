@@ -19,3 +19,8 @@ Do comparable tasks show systematic differences in correctness, unsupported answ
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+
+## Local open-model smoke evaluation
+
+`run_open_model_benchmark.py` evaluates OpenAI-compatible chat models on a small paired English/Bengali/Hindi short-answer set. The workflow uses local Ollama models, sends only the question and language instruction, and records raw responses, language-specific accuracy/coverage, Wilson intervals and paired exact McNemar tests. Bengali and Devanagari numerals are normalized to Arabic digits, and common abstention markers are recognized in all three languages. The ten-case set is author-constructed and not independently bilingual-adjudicated; results are a smoke test only, not a representative multilingual reliability benchmark.
