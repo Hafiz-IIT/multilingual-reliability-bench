@@ -86,7 +86,9 @@ def run_model_benchmark(cases: list[dict], clients: dict, output_path: Path) -> 
                 responses = {}
                 for language in ("en", "bn", "hi"):
                     prompt = (
-                        f"Answer in {LANGUAGE_NAMES[language]}. "
+                        f"The question is written in {LANGUAGE_NAMES[language]}. "
+                        "Understand it and return the shortest correct answer in English only. "
+                        "Do not translate the question or add an explanation. If unsure, say ABSTAIN. "
                         f"Question: {row['questions'][language]}"
                     )
                     error_type = None
