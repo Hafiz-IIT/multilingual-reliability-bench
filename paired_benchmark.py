@@ -25,6 +25,8 @@ class ParallelCase:
         for mapping in (self.expected_by_language, self.response_by_language):
             if any(not isinstance(language, str) or not language.strip() for language in mapping):
                 raise ValueError("language keys must be non-empty strings")
+            if any(not isinstance(value, str) for value in mapping.values()):
+                raise ValueError("expected answers and responses must be strings")
         languages = set(self.expected_by_language) | set(self.response_by_language)
         if not languages:
             raise ValueError("parallel cases must contain at least one language")
