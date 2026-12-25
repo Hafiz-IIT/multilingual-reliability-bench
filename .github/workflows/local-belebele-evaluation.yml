@@ -1,0 +1,63 @@
+name: BELEBELE Local Open-Model Evaluation
+
+on:
+  push:
+    paths:
+      - "run_belebele_benchmark.py"
+      - "run_open_model_benchmark.py"
+      - "multilingual_reliability_bench.py"
+      - "paired_benchmark.py"
+      - "tests/test_belebele_benchmark.py"
+      - "tests/test_open_model_benchmark.py"
+      - ".github/workflows/local-belebele-evaluation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  belebele:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EVAL_API_BASE: http://127.0.0.1:11434/v1
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          nohup ollama serve > /tmp/ollama.log 2>&1 &
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/ollama.log
+          exit 1
+      - name: Pull two small open-weight models
+        run: |
+          ollama pull qwen2.5:0.5b
+          ollama pull llama3.2:1b
+      - name: Download pinned BELEBELE test data and evaluate
+        run: |
+          python run_belebele_benchmark.py \
+            --models qwen2.5:0.5b llama3.2:1b \
+            --sample-size 30 \
+            --seed 2026 \
+            --output results/belebele_smoke.jsonl
+      - name: Save runtime metadata
+        run: |
+          ollama list > results/ollama-models.txt
+          curl -fsS http://127.0.0.1:11434/api/version > results/ollama-version.json
+      - name: Upload raw source snapshot, model outputs and metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: belebele-open-model-evaluation
+          path: results/
+          if-no-files-found: error
+          retention-days: 90
