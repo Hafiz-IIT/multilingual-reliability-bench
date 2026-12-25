@@ -27,13 +27,15 @@ def wilson_interval(successes: int, total: int, *, z: float = 1.96) -> tuple[flo
     return max(0.0, center - margin), min(1.0, center + margin)
 
 
-ABSTAIN_MARKERS = {"", "abstain", "unknown", "insufficient evidence", "জানি না", "पता नहीं"}
+ABSTAIN_MARKERS = {"", "abstain", "unknown", "insufficient evidence", "i dont know", "not sure", "জানি না", "আমি জানি না", "উত্তর জানা নেই", "पता नहीं", "मुझे नहीं पता", "उत्तर ज्ञात नहीं"}
 
 
 def normalize(text: str) -> str:
     if not isinstance(text, str):
         raise ValueError("text must be a string")
     text = unicodedata.normalize("NFKC", text.strip().casefold())
+    digit_translation = str.maketrans("০১২৩৪৫৬৭৮৯०१२३४५६७८९", "01234567890123456789")
+    text = text.translate(digit_translation)
     text = "".join(
         ch for ch in text
         if ch.isalnum() or ch.isspace() or unicodedata.category(ch).startswith("M")
