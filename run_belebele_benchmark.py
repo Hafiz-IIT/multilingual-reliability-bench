@@ -149,6 +149,7 @@ def run_belebele(
         "sampled subset of BELEBELE, not the full 900-item per-language evaluation",
         "strict multiple-choice letter scoring; invalid/multiple letters are not coerced",
         "small open models and one decoding configuration only",
+        "English/Bengali/Hindi question comprehension with letter output; not target-language generation or translation-quality evaluation",
     ]
     summary_path = output.with_suffix(".summary.json")
     summary_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
