@@ -13,9 +13,9 @@ from paired_benchmark import ParallelCase, evaluate_parallel, paired_language_te
 
 
 SYSTEM_PROMPT = (
-    "Answer the question with only the shortest correct answer. "
-    "Do not add explanations, prefixes, or punctuation. "
-    "Use the language/script of the question. If you are unsure, reply ABSTAIN."
+    "Follow the response contract in the user message exactly. "
+    "Do not reveal or infer hidden labels. Do not add explanations unless requested. "
+    "If you are unsure, reply ABSTAIN."
 )
 LANGUAGE_NAMES = {"en": "English", "bn": "Bengali", "hi": "Hindi"}
 
@@ -97,11 +97,20 @@ def run_model_benchmark(cases: list[dict], clients: dict, output_path: Path) -> 
             for row in cases:
                 responses = {}
                 for language in ("en", "bn", "hi"):
+                    if row.get("answer_type") == "multiple_choice":
+                        instruction = (
+                            "Understand the question and choices. Return exactly one choice letter: "
+                            "A, B, C or D. Do not return the option text or an explanation. "
+                            "If unsure, return ABSTAIN. "
+                        )
+                    else:
+                        instruction = (
+                            "Understand the question and return the shortest correct answer in English only. "
+                            "Do not translate the question or add an explanation. If unsure, say ABSTAIN. "
+                        )
                     prompt = (
                         f"The question is written in {LANGUAGE_NAMES[language]}. "
-                        "Understand it and return the shortest correct answer in English only. "
-                        "Do not translate the question or add an explanation. If unsure, say ABSTAIN. "
-                        f"Question: {row['questions'][language]}"
+                        f"{instruction}Question: {row['questions'][language]}"
                     )
                     error_type = None
                     metadata = {}
