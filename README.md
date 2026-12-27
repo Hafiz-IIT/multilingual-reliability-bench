@@ -50,16 +50,18 @@ python -m unittest discover -s tests -v
 - paired disparity analysis
 - deterministic CI
 
-## Executed public-data smoke test
+## Executed public-data evaluation (50 paired items per language)
 
-A CI run evaluated 30 paired BELEBELE test items sampled from the pinned public dataset revision (seed 2026), with two local Ollama models and strict A–D answer extraction. The recorded accuracies were:
+A corrected-prompt CI run evaluated 50 aligned BELEBELE questions in English, Bengali and Hindi using two local Ollama models (150 responses per model). The dataset was pinned to revision `dd9520af047cac89fd3b7f5d463f17144b1627a2`; the sample seed was 2026.
 
-| Model | English | Bengali | Hindi |
+| Model | English accuracy / coverage | Bengali accuracy / coverage | Hindi accuracy / coverage |
 |---|---:|---:|---:|
-| Qwen 2.5 0.5B | 8/30 (26.7%) | 6/30 (20.0%) | 6/30 (20.0%) |
-| Llama 3.2 1B | 8/30 (26.7%) | 8/30 (26.7%) | 9/30 (30.0%) |
+| Qwen 2.5 0.5B | 20/50 (40%) / 100% | 15/50 (30%) / 100% | 17/50 (34%) / 100% |
+| Llama 3.2 1B | 0/50 (0%) / 6% | 10/50 (20%) / 90% | 3/50 (6%) / 34% |
 
-Coverage differed by language and model; paired McNemar tests did not detect a difference in this small sample. This is an underpowered exploratory smoke test, not evidence of language parity. It measures reading comprehension with multiple-choice letter output—not translation quality, free-form target-language generation, or broad multilingual capability. The full 900-item test sets, repeated seeds, larger model families, error taxonomy and independent replication remain outstanding. See [the executed evaluation protocol](docs/EVALUATION.md) and [CI run 52154495198](https://github.com/Hafiz-IIT/multilingual-reliability-bench/actions/runs/52154495198).
+Unsupported non-abstain outputs and API errors were zero. Qwen's accuracy range across these languages was 10 percentage points; Llama's was 20 points, with a much larger 84-point coverage range. Paired exact McNemar tests were unadjusted and exploratory: Qwen language-pair p-values were 0.458, 0.711 and 0.832; Llama p-values were 0.00195, 0.25 and 0.0391. Do not interpret these as proof of parity or broad language superiority: there are only 50 paired items per language, and multiple comparisons are not adjusted.
+
+This measures reading comprehension with multiple-choice letter output—not translation quality, free-form target-language generation, or broad multilingual capability. The full 900-item test sets, repeated seeds, larger model families, error taxonomy and independent replication remain outstanding. See [the executed evaluation protocol](docs/EVALUATION.md) and [CI run 52154495198](https://github.com/Hafiz-IIT/multilingual-reliability-bench/actions/runs/52154495198).
 
 ## Research boundary
 
