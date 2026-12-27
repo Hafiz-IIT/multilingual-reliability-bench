@@ -50,8 +50,19 @@ python -m unittest discover -s tests -v
 - paired disparity analysis
 - deterministic CI
 
+## Executed public-data smoke test
+
+A CI run evaluated 30 paired BELEBELE test items sampled from the pinned public dataset revision (seed 2026), with two local Ollama models and strict A–D answer extraction. The recorded accuracies were:
+
+| Model | English | Bengali | Hindi |
+|---|---:|---:|---:|
+| Qwen 2.5 0.5B | 8/30 (26.7%) | 6/30 (20.0%) | 6/30 (20.0%) |
+| Llama 3.2 1B | 8/30 (26.7%) | 8/30 (26.7%) | 9/30 (30.0%) |
+
+Coverage differed by language and model; paired McNemar tests did not detect a difference in this small sample. This is an underpowered exploratory smoke test, not evidence of language parity. It measures reading comprehension with multiple-choice letter output—not translation quality, free-form target-language generation, or broad multilingual capability. The full 900-item test sets, repeated seeds, larger model families, error taxonomy and independent replication remain outstanding. See [the executed evaluation protocol](docs/EVALUATION.md) and [CI run 52154495198](https://github.com/Hafiz-IIT/multilingual-reliability-bench/actions/runs/52154495198).
+
 ## Research boundary
 
-The included dataset is a benchmark scaffold, not a claim of comprehensive multilingual coverage or model-wide generalization.
+The benchmark uses one public reading-comprehension dataset and a small local-model smoke sample. It does not establish comprehensive multilingual coverage, human-validated semantic equivalence beyond the dataset's parallel keys, or model-wide generalization.
 
 Related work: [Agent Evidence Probes](https://github.com/Hafiz-IIT/agent-evidence-probes) · [Secure Document RAG Agent](https://github.com/Hafiz-IIT/secure-doc-rag-agent)
