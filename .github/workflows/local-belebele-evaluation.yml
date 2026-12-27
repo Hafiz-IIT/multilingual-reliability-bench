@@ -47,7 +47,7 @@ jobs:
         run: |
           python run_belebele_benchmark.py \
             --models qwen2.5:0.5b llama3.2:1b \
-            --sample-size 30 \
+            --sample-size 50 \
             --seed 2026 \
             --output results/belebele_smoke.jsonl
       - name: Save runtime metadata
