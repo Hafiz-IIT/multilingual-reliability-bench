@@ -29,6 +29,26 @@ class OpenModelBenchmarkTests(unittest.TestCase):
         self.assertEqual(result["model_results"]["fake"]["metrics_by_language"]["bn"]["accuracy"], 1.0)
         self.assertEqual(result["model_results"]["fake"]["metrics_by_language"]["hi"]["accuracy"], 1.0)
 
+    def test_multiple_choice_prompt_uses_letter_contract_without_english_answer_conflict(self):
+        rows = [{
+            "case_id": "mc-one",
+            "answer_type": "multiple_choice",
+            "questions": {"en": "Choose A or B", "bn": "A বা B বেছে নিন", "hi": "A या B चुनें"},
+            "expected": {"en": "B", "bn": "B", "hi": "B"},
+        }]
+        prompts = []
+        class FakeClient:
+            def complete(self, prompt):
+                prompts.append(prompt)
+                return "B", {"provider_model": "fake"}
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "mc.jsonl"
+            result = run_model_benchmark(rows, {"fake": FakeClient()}, output)
+        self.assertEqual(len(prompts), 3)
+        self.assertTrue(all("exactly one choice letter" in prompt for prompt in prompts))
+        self.assertTrue(all("English only" not in prompt for prompt in prompts))
+        self.assertEqual(result["model_results"]["fake"]["metrics_by_language"]["hi"]["accuracy"], 1.0)
+
     def test_multiple_choice_parser_requires_one_unambiguous_letter(self):
         self.assertEqual(extract_choice("Answer: C."), "C")
         self.assertEqual(extract_choice("A"), "A")
