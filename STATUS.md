@@ -11,6 +11,7 @@
 - pinned BELEBELE public dataset ingestion with answer-key consistency checks
 - deterministic sampling, raw response capture and runtime metadata
 - duplicate case-key validation and deterministic result ordering
+- full aligned BELEBELE corpus answer-key agreement is validated before subset sampling, so smoke runs cannot hide disagreements in unselected rows
 - regression tests + GitHub Actions CI
 
 ## Executed open-model evaluation
