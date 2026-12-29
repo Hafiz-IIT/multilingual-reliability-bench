@@ -99,13 +99,18 @@ def build_parallel_cases(
         raise ValueError("BELEBELE language files have different question ID coverage")
     if isinstance(sample_size, bool) or not isinstance(sample_size, int) or not 1 <= sample_size <= len(common):
         raise ValueError(f"sample_size must be between 1 and {len(common)}")
+    # Validate the complete aligned corpus before drawing a subset. Otherwise a
+    # seeded smoke sample could silently miss answer-key disagreements elsewhere.
+    for key in sorted(common):
+        answers = {language: _answer_letter(indexed[language][key]) for language in ("en", "bn", "hi")}
+        if len(set(answers.values())) != 1:
+            raise ValueError(f"aligned BELEBELE answer keys disagree for {key}")
+
     selected = random.Random(seed).sample(sorted(common), sample_size)
     cases = []
     for link, question_number in selected:
         rows = {language: indexed[language][(link, question_number)] for language in ("en", "bn", "hi")}
         answers = {language: _answer_letter(row) for language, row in rows.items()}
-        if len(set(answers.values())) != 1:
-            raise ValueError(f"aligned BELEBELE answer keys disagree for {(link, question_number)}")
         cases.append({
             "case_id": f"{hashlib.sha256(link.encode()).hexdigest()[:12]}-{question_number}",
             "answer_type": "multiple_choice",
