@@ -138,3 +138,75 @@ def paired_language_test(cases: list[ParallelCase], language_a: str, language_b:
         "discordant_count": discordant, "mcnemar_exact_p": p_value,
         "test": "two-sided exact McNemar",
     }
+
+
+def paired_accuracy_bootstrap(
+    cases: list[ParallelCase], language_a: str, language_b: str,
+    *, resamples: int = 5000, seed: int = 2026, confidence: float = 0.95,
+) -> dict:
+    """Paired percentile bootstrap CI for accuracy(A) - accuracy(B).
+
+    Resampling unit is the aligned case ID. Only pairs supported in both
+    languages are included. This is a descriptive interval, not a correction
+    for multiple language comparisons or a causal estimate.
+    """
+    import random
+
+    if not isinstance(resamples, int) or isinstance(resamples, bool) or resamples < 100:
+        raise ValueError("resamples must be an integer >= 100")
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        raise ValueError("seed must be an integer")
+    if not isinstance(confidence, (int, float)) or isinstance(confidence, bool):
+        raise ValueError("confidence must be numeric")
+    if not math.isfinite(float(confidence)) or not 0.0 < confidence < 1.0:
+        raise ValueError("confidence must be between 0 and 1")
+    if not isinstance(cases, list) or any(not isinstance(case, ParallelCase) for case in cases):
+        raise ValueError("cases must be a list of ParallelCase values")
+    if not isinstance(language_a, str) or not language_a.strip() or not isinstance(language_b, str) or not language_b.strip():
+        raise ValueError("language names must be non-empty strings")
+    if language_a == language_b:
+        raise ValueError("languages must be different")
+
+    paired_differences: list[int] = []
+    seen: set[str] = set()
+    for case in cases:
+        if case.case_id in seen:
+            raise ValueError("parallel case IDs must be unique")
+        seen.add(case.case_id)
+        if language_a not in case.expected_by_language or language_b not in case.expected_by_language:
+            continue
+        if language_a not in case.response_by_language or language_b not in case.response_by_language:
+            continue
+        support = case.supported_by_language or {}
+        if not support.get(language_a, True) or not support.get(language_b, True):
+            continue
+        correct_a = normalize(case.response_by_language[language_a]) == normalize(case.expected_by_language[language_a])
+        correct_b = normalize(case.response_by_language[language_b]) == normalize(case.expected_by_language[language_b])
+        paired_differences.append(int(correct_a) - int(correct_b))
+
+    n = len(paired_differences)
+    if n == 0:
+        raise ValueError("no paired supported cases for the requested languages")
+    observed = sum(paired_differences) / n
+    rng = random.Random(seed)
+    estimates = sorted(sum(paired_differences[rng.randrange(n)] for _ in range(n)) / n for _ in range(resamples))
+
+    def quantile(values: list[float], probability: float) -> float:
+        position = (len(values) - 1) * probability
+        lower = math.floor(position)
+        upper = math.ceil(position)
+        if lower == upper:
+            return values[lower]
+        weight = position - lower
+        return values[lower] * (1.0 - weight) + values[upper] * weight
+
+    alpha = 1.0 - float(confidence)
+    return {
+        "language_a": language_a, "language_b": language_b,
+        "paired_count": n, "accuracy_difference_a_minus_b": observed,
+        "confidence_level": float(confidence),
+        "ci_lower": quantile(estimates, alpha / 2.0),
+        "ci_upper": quantile(estimates, 1.0 - alpha / 2.0),
+        "resamples": resamples, "seed": seed,
+        "method": "paired percentile bootstrap over aligned case IDs",
+    }
