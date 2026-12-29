@@ -7,6 +7,7 @@
 - separate unsupported over-answer and unnecessary-abstention metrics
 - per-language accuracy, coverage and Wilson intervals
 - paired exact McNemar tests across aligned language items
+- deterministic paired question-level bootstrap intervals for accuracy gaps
 - pinned BELEBELE public dataset ingestion with answer-key consistency checks
 - deterministic sampling, raw response capture and runtime metadata
 - duplicate case-key validation and deterministic result ordering
