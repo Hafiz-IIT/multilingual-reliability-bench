@@ -1,6 +1,6 @@
 import unittest
 
-from paired_benchmark import ParallelCase, evaluate_parallel, paired_language_test
+from paired_benchmark import ParallelCase, evaluate_parallel, paired_language_test, paired_accuracy_bootstrap
 
 
 class PairedBenchmarkTests(unittest.TestCase):
@@ -83,6 +83,28 @@ class PairedBenchmarkTests(unittest.TestCase):
         case = ParallelCase("x", {"en": "yes"}, {"en": 1})
         with self.assertRaisesRegex(ValueError, "must be strings"):
             case.flatten()
+
+
+    def test_paired_bootstrap_is_deterministic_and_contains_observed_gap(self):
+        rows = [
+            ParallelCase(str(i), {"en": "yes", "bn": "হ্যাঁ"},
+                         {"en": "yes", "bn": ("হ্যাঁ" if i % 2 == 0 else "না")})
+            for i in range(20)
+        ]
+        first = paired_accuracy_bootstrap(rows, "en", "bn", resamples=500, seed=7)
+        second = paired_accuracy_bootstrap(rows, "en", "bn", resamples=500, seed=7)
+        self.assertEqual(first, second)
+        self.assertEqual(first["paired_count"], 20)
+        self.assertEqual(first["accuracy_difference_a_minus_b"], 0.5)
+        self.assertLessEqual(first["ci_lower"], first["accuracy_difference_a_minus_b"])
+        self.assertGreaterEqual(first["ci_upper"], first["accuracy_difference_a_minus_b"])
+
+    def test_paired_bootstrap_rejects_invalid_resample_count(self):
+        with self.assertRaises(ValueError):
+            paired_accuracy_bootstrap(
+                [ParallelCase("1", {"en": "a", "bn": "ক"}, {"en": "a", "bn": "ক"})],
+                "en", "bn", resamples=10,
+            )
 
 
 if __name__ == "__main__":
