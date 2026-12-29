@@ -48,6 +48,7 @@ python -m unittest discover -s tests -v
 - unsupported-answer tracking
 - per-language metrics
 - paired disparity analysis
+- paired question-level bootstrap confidence intervals for accuracy gaps
 - deterministic CI
 
 ## Executed public-data evaluation (50 paired items per language)
