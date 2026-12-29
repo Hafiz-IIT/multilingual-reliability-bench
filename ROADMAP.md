@@ -2,7 +2,8 @@
 
 ## Completed
 - [x] Paired English/Bengali/Hindi BELEBELE ingestion with pinned dataset revision
-- [x] Answer-key consistency checks and deterministic 50-item-per-language sample
+- [x] Full-corpus answer-key consistency validation before any deterministic sample is drawn
+- [x] Deterministic 50-item-per-language sample
 - [x] Local Ollama evaluation for Qwen 2.5 0.5B and Llama 3.2 1B
 - [x] Per-language accuracy, coverage, Wilson intervals and paired exact McNemar diagnostics
 - [x] Raw response capture, model/runtime metadata, deterministic ordering and regression tests
