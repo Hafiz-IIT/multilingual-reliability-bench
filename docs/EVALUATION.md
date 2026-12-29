@@ -57,3 +57,8 @@ CI run [52154495198](https://github.com/Hafiz-IIT/multilingual-reliability-bench
 All unsupported-non-abstain counts and API errors were zero. Accuracy Wilson intervals are broad at this sample size. The paired exact McNemar tests (50 paired items) were unadjusted: Qwen p-values were 0.4583 (English/Bengali), 0.7111 (English/Hindi), 0.8318 (Bengali/Hindi); Llama p-values were 0.00195, 0.25 and 0.0391, respectively. These are exploratory, with no multiple-comparison correction. The Llama results show a pronounced coverage/abstention difference across languages; its low English coverage should not be interpreted as semantic correctness. Qwen answered all cases but had only 30–40% accuracy.
 
 The test measures reading comprehension and answer-letter compliance, not translation, free-form generation or general multilingual capability. Full 900-item evaluation, repeated seeds, larger model families, error taxonomy and independent replication remain outstanding.
+
+
+## Paired bootstrap interval for language accuracy gaps
+
+`paired_accuracy_bootstrap` resamples aligned question IDs (the paired unit) with replacement and returns a deterministic percentile interval for accuracy(language A) minus accuracy(language B). The seed, number of resamples, confidence level and paired denominator are returned with the interval. Unsupported pairs are excluded from both languages. This interval is descriptive; it does not adjust for multiple language comparisons, correct for dataset-level dependence, or establish causal language effects. Use multiple-comparison correction and independent bilingual review when reporting a family of language-pair results.
