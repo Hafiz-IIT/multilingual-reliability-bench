@@ -60,6 +60,18 @@ class BelebeleBenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_parallel_cases(disagreement, sample_size=1)
 
+
+    def test_answer_key_disagreement_outside_selected_subset_fails_closed(self):
+        rows = {
+            "en": [row("en", n, "1" if n == 7 else "2") for n in range(1, 8)],
+            "bn": [row("bn", n, "2") for n in range(1, 8)],
+            "hi": [row("hi", n, "2") for n in range(1, 8)],
+        }
+        # Seed 2026 samples four of seven items; the deliberately corrupted
+        # seventh item must still be caught during full-corpus validation.
+        with self.assertRaisesRegex(ValueError, "answer keys disagree"):
+            build_parallel_cases(rows, sample_size=4, seed=2026)
+
     def test_dataset_is_pinned_to_public_source(self):
         self.assertEqual(DATASET_ID, "facebook/belebele")
         self.assertTrue(len(DATASET_REVISION) >= 40)
