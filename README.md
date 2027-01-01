@@ -64,6 +64,17 @@ Unsupported non-abstain outputs and API errors were zero. Qwen's accuracy range 
 
 This measures reading comprehension with multiple-choice letter output—not translation quality, free-form target-language generation, or broad multilingual capability. The full 900-item test sets, repeated seeds, larger model families, error taxonomy and independent replication remain outstanding. See [the executed evaluation protocol](docs/EVALUATION.md) and [CI run 52154495198](https://github.com/Hafiz-IIT/multilingual-reliability-bench/actions/runs/52154495198).
 
+## Subsequent rerun (29 December 2026)
+
+The [rerun](https://github.com/Hafiz-IIT/multilingual-reliability-bench/actions/runs/52604013016) used the same dataset revision and 50 paired items per language. Results differ slightly from the earlier run, so neither run is a claim of deterministic model repeatability.
+
+| Model | English accuracy / coverage | Bengali accuracy / coverage | Hindi accuracy / coverage |
+|---|---:|---:|---:|
+| Qwen 2.5 0.5B | 19/50 (38%) / 100% | 14/50 (28%) / 100% | 15/50 (30%) / 100% |
+| Llama 3.2 1B | 0/50 (0%) / 6% | 11/50 (22%) / 92% | 2/50 (4%) / 42% |
+
+These run-specific descriptive results are not pooled or independently replicated; language-pair hypothesis tests are exploratory.
+
 ## Research boundary
 
 The benchmark uses one public reading-comprehension dataset and a small local-model smoke sample. It does not establish comprehensive multilingual coverage, human-validated semantic equivalence beyond the dataset's parallel keys, or model-wide generalization.
